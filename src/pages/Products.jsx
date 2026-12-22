@@ -1,0 +1,126 @@
+
+import React from 'react';
+
+export const products = [
+  {
+    id: 1,
+    name: 'Premium Basmati Rice 5kg',
+    category: 'Grocery',
+    price: 450,
+    image: '🍚',
+    description: 'Premium quality long-grain basmati rice.'
+  },
+  {
+    id: 2,
+    name: 'Wireless Headphones',
+    category: 'Electronics',
+    price: 1299,
+    image: '🎧',
+    description: 'Comfortable wireless headphones.'
+  },
+  {
+    id: 3,
+    name: 'Men Casual T-Shirt',
+    category: 'Fashion',
+    price: 599,
+    image: '👕',
+    description: 'Comfortable everyday casual wear.'
+  },
+  {
+    id: 4,
+    name: 'Kitchen Cookware Set',
+    category: 'Home & Kitchen',
+    price: 1499,
+    image: '🍳',
+    description: 'Useful cookware set for your kitchen.'
+  },
+  {
+    id: 5,
+    name: 'Daily Face Wash',
+    category: 'Beauty',
+    price: 199,
+    image: '🧴',
+    description: 'Daily skincare face wash.'
+  },
+  {
+    id: 6,
+    name: 'Smart Watch',
+    category: 'Mobiles',
+    price: 1999,
+    image: '⌚',
+    description: 'Smart watch for everyday use.'
+  },
+  {
+    id: 7,
+    name: 'Mixer Grinder',
+    category: 'Appliances',
+    price: 2499,
+    image: '🥤',
+    description: 'Multipurpose kitchen mixer grinder.'
+  },
+  {
+    id: 8,
+    name: 'Cooking Oil 1L',
+    category: 'Grocery',
+    price: 160,
+    image: '🫗',
+    description: 'Quality cooking oil for daily use.'
+  }
+];
+
+function Products({
+  selectedCategory,
+  onAddToCart,
+  onAddToWishlist
+}) {
+  const filteredProducts = selectedCategory
+    ? products.filter(
+        (product) => product.category === selectedCategory
+      )
+    : products;
+
+  return (
+    <section className="products-page">
+      <h2>
+        {selectedCategory || 'All Products'}
+      </h2>
+
+      <div className="product-grid">
+        {filteredProducts.map((product) => (
+          <div className="product-card" key={product.id}>
+
+            <div className="product-image">
+              {product.image}
+            </div>
+
+            <h3>{product.name}</h3>
+
+            <p>{product.description}</p>
+
+            <h3>₹{product.price}</h3>
+
+            <button
+              onClick={() => onAddToCart(product)}
+            >
+              Add to Cart
+            </button>
+
+            <button
+              className="wishlist-btn"
+              onClick={() => onAddToWishlist(product)}
+            >
+              ♡ Wishlist
+            </button>
+
+          </div>
+        ))}
+      </div>
+
+      {filteredProducts.length === 0 && (
+        <p>No products available in this category.</p>
+      )}
+    </section>
+  );
+}
+
+export default Products;
