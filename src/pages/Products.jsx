@@ -70,23 +70,47 @@ export const products = [
 
 function Products({
   selectedCategory,
+  searchQuery,
   onAddToCart,
   onAddToWishlist
 }) {
-  const filteredProducts = selectedCategory
-    ? products.filter(
-        (product) => product.category === selectedCategory
-      )
-    : products;
+
+  const filteredProducts = products.filter((product) => {
+
+    const matchesCategory = selectedCategory
+      ? product.category === selectedCategory
+      : true;
+
+    const searchValue = searchQuery.trim().toLowerCase();
+
+    const matchesSearch = searchValue
+      ? (
+          product.name.toLowerCase().includes(searchValue) ||
+          product.category.toLowerCase().includes(searchValue) ||
+          product.description.toLowerCase().includes(searchValue)
+        )
+      : true;
+
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <section className="products-page">
+
       <h2>
-        {selectedCategory || 'All Products'}
+        {searchQuery
+          ? `Search Results for "${searchQuery}"`
+          : selectedCategory || 'All Products'}
       </h2>
 
+      <p>
+        {filteredProducts.length} product(s) found
+      </p>
+
       <div className="product-grid">
+
         {filteredProducts.map((product) => (
+
           <div className="product-card" key={product.id}>
 
             <div className="product-image">
@@ -96,6 +120,8 @@ function Products({
             <h3>{product.name}</h3>
 
             <p>{product.description}</p>
+
+            <p>Category: {product.category}</p>
 
             <h3>₹{product.price}</h3>
 
@@ -113,12 +139,20 @@ function Products({
             </button>
 
           </div>
+
         ))}
+
       </div>
 
       {filteredProducts.length === 0 && (
-        <p>No products available in this category.</p>
+        <div className="search-empty-state">
+          <h3>No products found!</h3>
+          <p>
+            Try searching with another product name or category.
+          </p>
+        </div>
       )}
+
     </section>
   );
 }

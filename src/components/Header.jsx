@@ -5,8 +5,16 @@ function Header({
   onWishlistClick,
   onCartClick,
   cartCount,
-  wishlistCount
+  wishlistCount,
+  searchText,
+  onSearchTextChange,
+  onSearch
 }) {
+  function handleSubmit(event) {
+    event.preventDefault();
+    onSearch();
+  }
+
   return (
     <header className="main-header">
 
@@ -17,15 +25,23 @@ function Header({
         <p>Shop. Save. Smile.</p>
       </div>
 
-      <div className="search-box">
+      <form className="search-box" onSubmit={handleSubmit}>
         <input
-          type="text"
+          type="search"
           placeholder="Search for products, brands and more..."
+          value={searchText}
+          onChange={(event) =>
+            onSearchTextChange(event.target.value)
+          }
         />
-        <button type="button">Search</button>
-      </div>
+
+        <button type="submit">
+          Search
+        </button>
+      </form>
 
       <div className="header-actions">
+
         <button type="button" className="login-btn">
           Login
         </button>
@@ -45,6 +61,7 @@ function Header({
         >
           🛒 Cart ({cartCount})
         </button>
+
       </div>
 
     </header>

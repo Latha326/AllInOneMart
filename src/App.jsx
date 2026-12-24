@@ -16,6 +16,10 @@ function App() {
   const [page, setPage] = useState('home');
   const [selectedCategory, setSelectedCategory] = useState('');
 
+  // Search states
+  const [searchText, setSearchText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
   // Load saved cart and wishlist data
   const [cart, setCart] = useState(() => {
     try {
@@ -43,14 +47,21 @@ function App() {
   }, [wishlist]);
 
   const categories = [
-  'Grocery',
-  'Electronics',
-  'Fashion',
-  'Home & Kitchen',
-  'Beauty',
-  'Appliances',
-  'Mobiles'
-];
+    'Grocery',
+    'Electronics',
+    'Fashion',
+    'Home & Kitchen',
+    'Beauty',
+    'Appliances',
+    'Mobiles'
+  ];
+
+  // Search products
+  function handleSearch() {
+    setSearchQuery(searchText.trim());
+    setSelectedCategory('');
+    setPage('products');
+  }
 
   // Add product to cart
   function addToCart(product) {
@@ -116,6 +127,8 @@ function App() {
   // Category selection
   function handleCategorySelect(category) {
     setSelectedCategory(category);
+    setSearchText('');
+    setSearchQuery('');
     setPage('products');
   }
 
@@ -133,6 +146,9 @@ function App() {
         onCartClick={() => setPage('cart')}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
+        searchText={searchText}
+        onSearchTextChange={setSearchText}
+        onSearch={handleSearch}
       />
 
       <Navbar onCategorySelect={handleCategorySelect} />
@@ -143,13 +159,17 @@ function App() {
           <>
             <Hero onExplore={() => {
               setSelectedCategory('');
+              setSearchText('');
+              setSearchQuery('');
               setPage('products');
             }} />
 
             <section className="products" id="categories">
+
               <h2>Shop by Category</h2>
 
               <div className="category-grid">
+
                 {categories.map((category) => (
                   <CategoryCard
                     key={category}
@@ -157,7 +177,9 @@ function App() {
                     onClick={() => handleCategorySelect(category)}
                   />
                 ))}
+
               </div>
+
             </section>
           </>
         )}
@@ -165,6 +187,7 @@ function App() {
         {page === 'products' && (
           <Products
             selectedCategory={selectedCategory}
+            searchQuery={searchQuery}
             onAddToCart={addToCart}
             onAddToWishlist={addToWishlist}
           />
