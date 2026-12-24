@@ -72,16 +72,17 @@ function Products({
   selectedCategory,
   searchQuery,
   onAddToCart,
-  onAddToWishlist
+  onAddToWishlist,
+  onViewDetails
 }) {
 
   const filteredProducts = products.filter((product) => {
 
+    const searchValue = searchQuery.trim().toLowerCase();
+
     const matchesCategory = selectedCategory
       ? product.category === selectedCategory
       : true;
-
-    const searchValue = searchQuery.trim().toLowerCase();
 
     const matchesSearch = searchValue
       ? (
@@ -103,9 +104,7 @@ function Products({
           : selectedCategory || 'All Products'}
       </h2>
 
-      <p>
-        {filteredProducts.length} product(s) found
-      </p>
+      <p>{filteredProducts.length} product(s) found</p>
 
       <div className="product-grid">
 
@@ -113,11 +112,19 @@ function Products({
 
           <div className="product-card" key={product.id}>
 
-            <div className="product-image">
+            <div
+              className="product-image clickable-product"
+              onClick={() => onViewDetails(product)}
+            >
               {product.image}
             </div>
 
-            <h3>{product.name}</h3>
+            <h3
+              className="clickable-product"
+              onClick={() => onViewDetails(product)}
+            >
+              {product.name}
+            </h3>
 
             <p>{product.description}</p>
 
@@ -138,6 +145,13 @@ function Products({
               ♡ Wishlist
             </button>
 
+            <button
+              className="view-details-btn"
+              onClick={() => onViewDetails(product)}
+            >
+              View Details
+            </button>
+
           </div>
 
         ))}
@@ -147,9 +161,7 @@ function Products({
       {filteredProducts.length === 0 && (
         <div className="search-empty-state">
           <h3>No products found!</h3>
-          <p>
-            Try searching with another product name or category.
-          </p>
+          <p>Try another product name or category.</p>
         </div>
       )}
 

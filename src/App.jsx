@@ -9,18 +9,20 @@ import CategoryCard from './components/CategoryCard';
 import Footer from './components/Footer';
 
 import Products from './pages/Products';
+import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
 
 function App() {
   const [page, setPage] = useState('home');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Search states
   const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Load saved cart and wishlist data
+  // Load saved cart and wishlist
   const [cart, setCart] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('allinone-cart')) || [];
@@ -37,7 +39,7 @@ function App() {
     }
   });
 
-  // Save cart and wishlist whenever they change
+  // Save cart and wishlist
   useEffect(() => {
     localStorage.setItem('allinone-cart', JSON.stringify(cart));
   }, [cart]);
@@ -63,7 +65,7 @@ function App() {
     setPage('products');
   }
 
-  // Add product to cart
+  // Add to cart
   function addToCart(product) {
     setCart((previousCart) => {
       const existingProduct = previousCart.find(
@@ -82,7 +84,7 @@ function App() {
     });
   }
 
-  // Add product to wishlist
+  // Add to wishlist
   function addToWishlist(product) {
     setWishlist((previousWishlist) => {
       const alreadyExists = previousWishlist.some(
@@ -97,14 +99,14 @@ function App() {
     });
   }
 
-  // Remove product from cart
+  // Remove from cart
   function removeFromCart(id) {
     setCart((previousCart) =>
       previousCart.filter((item) => item.id !== id)
     );
   }
 
-  // Remove product from wishlist
+  // Remove from wishlist
   function removeFromWishlist(id) {
     setWishlist((previousWishlist) =>
       previousWishlist.filter((item) => item.id !== id)
@@ -124,11 +126,22 @@ function App() {
     );
   }
 
-  // Category selection
+  // Select category
   function handleCategorySelect(category) {
     setSelectedCategory(category);
     setSearchText('');
     setSearchQuery('');
+    setPage('products');
+  }
+
+  // Open product details
+  function handleViewDetails(product) {
+    setSelectedProduct(product);
+    setPage('details');
+  }
+
+  // Back to products
+  function handleBackToProducts() {
     setPage('products');
   }
 
@@ -188,6 +201,16 @@ function App() {
           <Products
             selectedCategory={selectedCategory}
             searchQuery={searchQuery}
+            onAddToCart={addToCart}
+            onAddToWishlist={addToWishlist}
+            onViewDetails={handleViewDetails}
+          />
+        )}
+
+        {page === 'details' && (
+          <ProductDetails
+            product={selectedProduct}
+            onBack={handleBackToProducts}
             onAddToCart={addToCart}
             onAddToWishlist={addToWishlist}
           />
