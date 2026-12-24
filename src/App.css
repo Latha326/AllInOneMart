@@ -424,3 +424,70 @@
     font-size: 100px;
   }
 }
+
+/* PRODUCT SORTING */
+
+.product-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.product-toolbar p {
+  color: #555;
+}
+
+.product-toolbar select {
+  padding: 11px 15px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: white;
+  color: #172554;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.product-toolbar select:focus {
+  outline: none;
+  border-color: #f47716;
+}
+
+/* PRODUCT PRICE FILTER */
+
+.product-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.product-filters select {
+  padding: 11px 15px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #172554;
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 160px;
+}
+
+.product-filters select:focus {
+  outline: none;
+  border-color: #f47716;
+}
+
+@media (max-width: 600px) {
+  .product-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .product-filters select {
+    width: 100%;
+  }
+}

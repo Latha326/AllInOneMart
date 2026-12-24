@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 
 export const products = [
   {
@@ -78,7 +78,10 @@ function Products({
   onViewDetails
 }) {
 
-  // Filter products by category and search
+  // Price filter state
+  const [priceRange, setPriceRange] = useState('all');
+
+  // Filter products by category, search and price
   const filteredProducts = products.filter((product) => {
 
     const searchValue = searchQuery.trim().toLowerCase();
@@ -95,7 +98,29 @@ function Products({
         )
       : true;
 
-    return matchesCategory && matchesSearch;
+    let matchesPrice = true;
+
+    if (priceRange === 'below-500') {
+      matchesPrice = product.price < 500;
+    }
+
+    if (priceRange === '500-1000') {
+      matchesPrice = product.price >= 500 && product.price <= 1000;
+    }
+
+    if (priceRange === '1000-5000') {
+      matchesPrice = product.price > 1000 && product.price <= 5000;
+    }
+
+    if (priceRange === '5000-10000') {
+      matchesPrice = product.price > 5000 && product.price <= 10000;
+    }
+
+    if (priceRange === 'above-10000') {
+      matchesPrice = product.price > 10000;
+    }
+
+    return matchesCategory && matchesSearch && matchesPrice;
   });
 
   // Sort filtered products
@@ -134,16 +159,36 @@ function Products({
 
         <p>{sortedProducts.length} product(s) found</p>
 
-        <select
-          value={sortBy}
-          onChange={(event) => onSortChange(event.target.value)}
-        >
-          <option value="default">Sort By: Default</option>
-          <option value="price-low">Price: Low to High</option>
-          <option value="price-high">Price: High to Low</option>
-          <option value="name-az">Name: A to Z</option>
-          <option value="name-za">Name: Z to A</option>
-        </select>
+        <div className="product-filters">
+
+          {/* PRICE FILTER */}
+
+          <select
+            value={priceRange}
+            onChange={(event) => setPriceRange(event.target.value)}
+          >
+            <option value="all">All Prices</option>
+            <option value="below-500">Below ₹500</option>
+            <option value="500-1000">₹500 - ₹1,000</option>
+            <option value="1000-5000">₹1,000 - ₹5,000</option>
+            <option value="5000-10000">₹5,000 - ₹10,000</option>
+            <option value="above-10000">Above ₹10,000</option>
+          </select>
+
+          {/* PRODUCT SORTING */}
+
+          <select
+            value={sortBy}
+            onChange={(event) => onSortChange(event.target.value)}
+          >
+            <option value="default">Sort By: Default</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="name-az">Name: A to Z</option>
+            <option value="name-za">Name: Z to A</option>
+          </select>
+
+        </div>
 
       </div>
 
@@ -202,7 +247,7 @@ function Products({
       {sortedProducts.length === 0 && (
         <div className="search-empty-state">
           <h3>No products found!</h3>
-          <p>Try another product name or category.</p>
+          <p>Try another product name, category or price range.</p>
         </div>
       )}
 
