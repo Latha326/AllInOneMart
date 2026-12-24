@@ -21,6 +21,7 @@ function App() {
   // Search states
   const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('default');
 
   // Load saved cart and wishlist
   const [cart, setCart] = useState(() => {
@@ -199,12 +200,14 @@ function App() {
 
         {page === 'products' && (
           <Products
-            selectedCategory={selectedCategory}
-            searchQuery={searchQuery}
-            onAddToCart={addToCart}
-            onAddToWishlist={addToWishlist}
-            onViewDetails={handleViewDetails}
-          />
+  selectedCategory={selectedCategory}
+  searchQuery={searchQuery}
+  sortBy={sortBy}
+  onSortChange={setSortBy}
+  onAddToCart={addToCart}
+  onAddToWishlist={addToWishlist}
+  onViewDetails={handleViewDetails}
+/>
         )}
 
         {page === 'details' && (

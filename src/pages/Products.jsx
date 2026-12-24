@@ -71,11 +71,14 @@ export const products = [
 function Products({
   selectedCategory,
   searchQuery,
+  sortBy,
+  onSortChange,
   onAddToCart,
   onAddToWishlist,
   onViewDetails
 }) {
 
+  // Filter products by category and search
   const filteredProducts = products.filter((product) => {
 
     const searchValue = searchQuery.trim().toLowerCase();
@@ -95,6 +98,29 @@ function Products({
     return matchesCategory && matchesSearch;
   });
 
+  // Sort filtered products
+  const sortedProducts = [...filteredProducts];
+
+  if (sortBy === 'price-low') {
+    sortedProducts.sort((a, b) => a.price - b.price);
+  }
+
+  if (sortBy === 'price-high') {
+    sortedProducts.sort((a, b) => b.price - a.price);
+  }
+
+  if (sortBy === 'name-az') {
+    sortedProducts.sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+  }
+
+  if (sortBy === 'name-za') {
+    sortedProducts.sort((a, b) =>
+      b.name.localeCompare(a.name)
+    );
+  }
+
   return (
     <section className="products-page">
 
@@ -104,11 +130,26 @@ function Products({
           : selectedCategory || 'All Products'}
       </h2>
 
-      <p>{filteredProducts.length} product(s) found</p>
+      <div className="product-toolbar">
+
+        <p>{sortedProducts.length} product(s) found</p>
+
+        <select
+          value={sortBy}
+          onChange={(event) => onSortChange(event.target.value)}
+        >
+          <option value="default">Sort By: Default</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="name-az">Name: A to Z</option>
+          <option value="name-za">Name: Z to A</option>
+        </select>
+
+      </div>
 
       <div className="product-grid">
 
-        {filteredProducts.map((product) => (
+        {sortedProducts.map((product) => (
 
           <div className="product-card" key={product.id}>
 
@@ -158,7 +199,7 @@ function Products({
 
       </div>
 
-      {filteredProducts.length === 0 && (
+      {sortedProducts.length === 0 && (
         <div className="search-empty-state">
           <h3>No products found!</h3>
           <p>Try another product name or category.</p>
