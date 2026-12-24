@@ -8,7 +8,9 @@ export const products = [
     category: 'Grocery',
     price: 450,
     image: '🍚',
-    description: 'Premium quality long-grain basmati rice.'
+    description: 'Premium quality long-grain basmati rice.',
+    rating: 4.5,
+    reviewCount: 125
   },
   {
     id: 2,
@@ -16,7 +18,9 @@ export const products = [
     category: 'Electronics',
     price: 1299,
     image: '🎧',
-    description: 'Comfortable wireless headphones.'
+    description: 'Comfortable wireless headphones.',
+    rating: 4.3,
+    reviewCount: 89
   },
   {
     id: 3,
@@ -24,7 +28,9 @@ export const products = [
     category: 'Fashion',
     price: 599,
     image: '👕',
-    description: 'Comfortable everyday casual wear.'
+    description: 'Comfortable everyday casual wear.',
+    rating: 4.1,
+    reviewCount: 64
   },
   {
     id: 4,
@@ -32,7 +38,9 @@ export const products = [
     category: 'Home & Kitchen',
     price: 1499,
     image: '🍳',
-    description: 'Useful cookware set for your kitchen.'
+    description: 'Useful cookware set for your kitchen.',
+    rating: 4.6,
+    reviewCount: 112
   },
   {
     id: 5,
@@ -40,7 +48,9 @@ export const products = [
     category: 'Beauty',
     price: 199,
     image: '🧴',
-    description: 'Daily skincare face wash.'
+    description: 'Daily skincare face wash.',
+    rating: 4.2,
+    reviewCount: 75
   },
   {
     id: 6,
@@ -48,7 +58,9 @@ export const products = [
     category: 'Mobiles',
     price: 1999,
     image: '⌚',
-    description: 'Smart watch for everyday use.'
+    description: 'Smart watch for everyday use.',
+    rating: 4.4,
+    reviewCount: 156
   },
   {
     id: 7,
@@ -56,7 +68,9 @@ export const products = [
     category: 'Appliances',
     price: 2499,
     image: '🥤',
-    description: 'Multipurpose kitchen mixer grinder.'
+    description: 'Multipurpose kitchen mixer grinder.',
+    rating: 4.5,
+    reviewCount: 93
   },
   {
     id: 8,
@@ -64,24 +78,25 @@ export const products = [
     category: 'Grocery',
     price: 160,
     image: '🫗',
-    description: 'Quality cooking oil for daily use.'
+    description: 'Quality cooking oil for daily use.',
+    rating: 4.0,
+    reviewCount: 48
   }
 ];
 
 function Products({
   selectedCategory,
-  searchQuery,
-  sortBy,
+  searchQuery = '',
+  sortBy = 'default',
   onSortChange,
   onAddToCart,
   onAddToWishlist,
   onViewDetails
 }) {
 
-  // Price filter state
   const [priceRange, setPriceRange] = useState('all');
 
-  // Filter products by category, search and price
+  // Filter products
   const filteredProducts = products.filter((product) => {
 
     const searchValue = searchQuery.trim().toLowerCase();
@@ -123,7 +138,7 @@ function Products({
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
-  // Sort filtered products
+  // Sort products
   const sortedProducts = [...filteredProducts];
 
   if (sortBy === 'price-low') {
@@ -179,7 +194,7 @@ function Products({
 
           <select
             value={sortBy}
-            onChange={(event) => onSortChange(event.target.value)}
+            onChange={(event) => onSortChange?.(event.target.value)}
           >
             <option value="default">Sort By: Default</option>
             <option value="price-low">Price: Low to High</option>
@@ -200,14 +215,14 @@ function Products({
 
             <div
               className="product-image clickable-product"
-              onClick={() => onViewDetails(product)}
+              onClick={() => onViewDetails?.(product)}
             >
               {product.image}
             </div>
 
             <h3
               className="clickable-product"
-              onClick={() => onViewDetails(product)}
+              onClick={() => onViewDetails?.(product)}
             >
               {product.name}
             </h3>
@@ -216,24 +231,43 @@ function Products({
 
             <p>Category: {product.category}</p>
 
+            {/* PRODUCT RATINGS */}
+
+            <div className="product-rating">
+
+              <span className="rating-stars">
+                {'★'.repeat(Math.round(product.rating))}
+                {'☆'.repeat(5 - Math.round(product.rating))}
+              </span>
+
+              <span className="rating-value">
+                {product.rating} / 5
+              </span>
+
+              <span className="review-count">
+                ({product.reviewCount} reviews)
+              </span>
+
+            </div>
+
             <h3>₹{product.price}</h3>
 
             <button
-              onClick={() => onAddToCart(product)}
+              onClick={() => onAddToCart?.(product)}
             >
               Add to Cart
             </button>
 
             <button
               className="wishlist-btn"
-              onClick={() => onAddToWishlist(product)}
+              onClick={() => onAddToWishlist?.(product)}
             >
               ♡ Wishlist
             </button>
 
             <button
               className="view-details-btn"
-              onClick={() => onViewDetails(product)}
+              onClick={() => onViewDetails?.(product)}
             >
               View Details
             </button>
