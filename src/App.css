@@ -713,3 +713,63 @@
   object-fit: contain;
   display: block;
 }
+
+/* CUSTOMER REVIEWS */
+
+.product-reviews {
+  margin-top: 40px;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+}
+
+.product-reviews form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
+  margin-bottom: 35px;
+}
+
+.product-reviews input,
+.product-reviews textarea {
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  font-size: 15px;
+}
+
+.product-reviews textarea {
+  resize: vertical;
+}
+
+.review-rating-input button {
+  border: none;
+  background: none;
+  font-size: 28px;
+  color: #cccccc;
+  cursor: pointer;
+}
+
+.review-rating-input button.selected-star {
+  color: #f5a623;
+}
+
+.customer-review-card {
+  padding: 18px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.customer-review-card h4 {
+  margin: 0 0 8px;
+}
+
+.review-stars {
+  color: #f5a623;
+  font-size: 20px;
+}
+
+.customer-review-card p {
+  margin: 10px 0;
+}

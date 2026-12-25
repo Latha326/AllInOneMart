@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import ProductReviews from './ProductReviews';
 
 function ProductDetails({
   product,
@@ -169,6 +170,7 @@ function ProductDetails({
           />
         </div>
       )}
+      <ProductReviews productId={product.id} />
 
     </section>
   );
