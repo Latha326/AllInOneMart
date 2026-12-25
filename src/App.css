@@ -491,3 +491,80 @@
     width: 100%;
   }
 }
+
+/* PRODUCT RATINGS */
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.rating-stars {
+  color: #f5a623;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.rating-value {
+  color: #172554;
+  font-weight: bold;
+}
+
+.review-count {
+  color: #777777;
+}
+
+/* PRODUCT PAGINATION */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 35px 0;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  padding: 10px 16px;
+  background: #ffffff;
+  color: #172554;
+  border: 1px solid #dddddd;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #f47716;
+  color: #ffffff;
+  border-color: #f47716;
+}
+
+.pagination button.active-page {
+  background: #172554;
+  color: #ffffff;
+  border-color: #172554;
+}
+
+.pagination button:disabled {
+  background: #eeeeee;
+  color: #999999;
+  cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+  .pagination {
+    gap: 6px;
+  }
+
+  .pagination button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

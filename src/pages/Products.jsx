@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export const products = [
   {
@@ -102,9 +102,21 @@ function Products({
   onViewDetails
 }) {
 
+  // Price filter state
   const [priceRange, setPriceRange] = useState('all');
 
-  // Filter products
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Products displayed per page
+  const productsPerPage = 4;
+
+  // Reset pagination when filters or sorting change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchQuery, sortBy, priceRange]);
+
+  // FILTER PRODUCTS
   const filteredProducts = products.filter((product) => {
 
     const searchValue = searchQuery.trim().toLowerCase();
@@ -146,7 +158,7 @@ function Products({
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
-  // Sort products
+  // SORT PRODUCTS
   const sortedProducts = [...filteredProducts];
 
   if (sortBy === 'price-low') {
@@ -168,6 +180,18 @@ function Products({
       b.name.localeCompare(a.name)
     );
   }
+
+  // PAGINATION CALCULATIONS
+  const totalPages = Math.ceil(
+    sortedProducts.length / productsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * productsPerPage;
+
+  const displayedProducts = sortedProducts.slice(
+    startIndex,
+    startIndex + productsPerPage
+  );
 
   return (
     <section className="products-page">
@@ -212,12 +236,13 @@ function Products({
           </select>
 
         </div>
-
       </div>
+
+      {/* PRODUCT GRID */}
 
       <div className="product-grid">
 
-        {sortedProducts.map((product) => (
+        {displayedProducts.map((product) => (
 
           <div className="product-card" key={product.id}>
 
@@ -290,7 +315,7 @@ function Products({
               {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
             </button>
 
-            {/* ADD TO WISHLIST */}
+            {/* WISHLIST */}
 
             <button
               className="wishlist-btn"
@@ -313,6 +338,45 @@ function Products({
         ))}
 
       </div>
+
+      {/* PRODUCT PAGINATION */}
+
+      {totalPages > 1 && (
+        <div className="pagination">
+
+          <button
+            onClick={() => setCurrentPage(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </button>
+
+          {Array.from(
+            { length: totalPages },
+            (_, index) => index + 1
+          ).map((page) => (
+
+            <button
+              key={page}
+              className={currentPage === page ? 'active-page' : ''}
+              onClick={() => setCurrentPage(page)}
+            >
+              {page}
+            </button>
+
+          ))}
+
+          <button
+            onClick={() => setCurrentPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+
+        </div>
+      )}
+
+      {/* EMPTY RESULTS */}
 
       {sortedProducts.length === 0 && (
         <div className="search-empty-state">
