@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 
+
 export const products = [
   {
     id: 1,
@@ -11,7 +12,12 @@ export const products = [
     description: 'Premium quality long-grain basmati rice.',
     rating: 4.5,
     reviewCount: 125,
-    stock: 25
+    stock: 25,
+    images: [
+      '/images/products/rice-1.jpg',
+      '/images/products/rice-2.jpg',
+      '/images/products/rice-3.jpg'
+    ]
   },
   {
     id: 2,
@@ -19,10 +25,15 @@ export const products = [
     category: 'Electronics',
     price: 1299,
     image: '🎧',
-    description: 'Comfortable wireless headphones.',
+    description: 'High-quality wireless headphones with clear sound.',
     rating: 4.3,
     reviewCount: 89,
-    stock: 3
+    stock: 3,
+    images: [
+      '/images/products/headphones-1.jpg',
+      '/images/products/headphones-2.jpg',
+      '/images/products/headphones-3.jpg'
+    ]
   },
   {
     id: 3,
@@ -30,10 +41,15 @@ export const products = [
     category: 'Fashion',
     price: 599,
     image: '👕',
-    description: 'Comfortable everyday casual wear.',
+    description: 'Comfortable casual cotton T-shirt for everyday wear.',
     rating: 4.1,
     reviewCount: 64,
-    stock: 0
+    stock: 0,
+    images: [
+      '/images/products/tshirt-1.jpg',
+      '/images/products/tshirt-2.jpg',
+      '/images/products/tshirt-3.jpg'
+    ]
   },
   {
     id: 4,
@@ -41,10 +57,15 @@ export const products = [
     category: 'Home & Kitchen',
     price: 1499,
     image: '🍳',
-    description: 'Useful cookware set for your kitchen.',
+    description: 'Durable cookware set for everyday cooking.',
     rating: 4.6,
     reviewCount: 112,
-    stock: 15
+    stock: 15,
+    images: [
+      '/images/products/cookware-1.jpg',
+      '/images/products/cookware-2.jpg',
+      '/images/products/cookware-3.jpg'
+    ]
   },
   {
     id: 5,
@@ -52,10 +73,15 @@ export const products = [
     category: 'Beauty',
     price: 199,
     image: '🧴',
-    description: 'Daily skincare face wash.',
+    description: 'Gentle daily face wash for clean and fresh skin.',
     rating: 4.2,
     reviewCount: 75,
-    stock: 2
+    stock: 2,
+    images: [
+      '/images/products/facewash-1.jpg',
+      '/images/products/facewash-2.jpg',
+      '/images/products/facewash-3.jpg'
+    ]
   },
   {
     id: 6,
@@ -63,10 +89,15 @@ export const products = [
     category: 'Mobiles',
     price: 1999,
     image: '⌚',
-    description: 'Smart watch for everyday use.',
+    description: 'Smart watch with useful everyday features.',
     rating: 4.4,
     reviewCount: 156,
-    stock: 12
+    stock: 12,
+    images: [
+      '/images/products/watch-1.jpg',
+      '/images/products/watch-2.jpg',
+      '/images/products/watch-3.jpg'
+    ]
   },
   {
     id: 7,
@@ -74,10 +105,15 @@ export const products = [
     category: 'Appliances',
     price: 2499,
     image: '🥤',
-    description: 'Multipurpose kitchen mixer grinder.',
+    description: 'Powerful mixer grinder for everyday kitchen needs.',
     rating: 4.5,
     reviewCount: 93,
-    stock: 0
+    stock: 0,
+    images: [
+      '/images/products/mixer-1.jpg',
+      '/images/products/mixer-2.jpg',
+      '/images/products/mixer-3.jpg'
+    ]
   },
   {
     id: 8,
@@ -85,12 +121,18 @@ export const products = [
     category: 'Grocery',
     price: 160,
     image: '🫗',
-    description: 'Quality cooking oil for daily use.',
+    description: 'Quality cooking oil for everyday use.',
     rating: 4.0,
     reviewCount: 48,
-    stock: 30
+    stock: 30,
+    images: [
+      '/images/products/oil-1.jpg',
+      '/images/products/oil-2.jpg',
+      '/images/products/oil-3.jpg'
+    ]
   }
 ];
+
 
 function Products({
   selectedCategory,
@@ -247,11 +289,17 @@ function Products({
           <div className="product-card" key={product.id}>
 
             <div
-              className="product-image clickable-product"
-              onClick={() => onViewDetails?.(product)}
-            >
-              {product.image}
-            </div>
+  className="product-image clickable-product"
+  onClick={() => onViewDetails?.(product)}
+>
+  <img
+    src={product.images?.[0]}
+    alt={product.name}
+    onError={(event) => {
+      event.currentTarget.style.display = 'none';
+    }}
+  />
+</div>
 
             <h3
               className="clickable-product"
