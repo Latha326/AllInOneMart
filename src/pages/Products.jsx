@@ -10,7 +10,8 @@ export const products = [
     image: '🍚',
     description: 'Premium quality long-grain basmati rice.',
     rating: 4.5,
-    reviewCount: 125
+    reviewCount: 125,
+    stock: 25
   },
   {
     id: 2,
@@ -20,7 +21,8 @@ export const products = [
     image: '🎧',
     description: 'Comfortable wireless headphones.',
     rating: 4.3,
-    reviewCount: 89
+    reviewCount: 89,
+    stock: 3
   },
   {
     id: 3,
@@ -30,7 +32,8 @@ export const products = [
     image: '👕',
     description: 'Comfortable everyday casual wear.',
     rating: 4.1,
-    reviewCount: 64
+    reviewCount: 64,
+    stock: 0
   },
   {
     id: 4,
@@ -40,7 +43,8 @@ export const products = [
     image: '🍳',
     description: 'Useful cookware set for your kitchen.',
     rating: 4.6,
-    reviewCount: 112
+    reviewCount: 112,
+    stock: 15
   },
   {
     id: 5,
@@ -50,7 +54,8 @@ export const products = [
     image: '🧴',
     description: 'Daily skincare face wash.',
     rating: 4.2,
-    reviewCount: 75
+    reviewCount: 75,
+    stock: 2
   },
   {
     id: 6,
@@ -60,7 +65,8 @@ export const products = [
     image: '⌚',
     description: 'Smart watch for everyday use.',
     rating: 4.4,
-    reviewCount: 156
+    reviewCount: 156,
+    stock: 12
   },
   {
     id: 7,
@@ -70,7 +76,8 @@ export const products = [
     image: '🥤',
     description: 'Multipurpose kitchen mixer grinder.',
     rating: 4.5,
-    reviewCount: 93
+    reviewCount: 93,
+    stock: 0
   },
   {
     id: 8,
@@ -80,7 +87,8 @@ export const products = [
     image: '🫗',
     description: 'Quality cooking oil for daily use.',
     rating: 4.0,
-    reviewCount: 48
+    reviewCount: 48,
+    stock: 30
   }
 ];
 
@@ -252,11 +260,37 @@ function Products({
 
             <h3>₹{product.price}</h3>
 
+            {/* PRODUCT STOCK STATUS */}
+
+            <div className="stock-status">
+
+              {product.stock === 0 ? (
+                <span className="out-of-stock">
+                  Out of Stock
+                </span>
+              ) : product.stock <= 5 ? (
+                <span className="limited-stock">
+                  Only {product.stock} left!
+                </span>
+              ) : (
+                <span className="in-stock">
+                  In Stock ({product.stock} available)
+                </span>
+              )}
+
+            </div>
+
+            {/* ADD TO CART */}
+
             <button
               onClick={() => onAddToCart?.(product)}
+              disabled={product.stock === 0}
+              className={product.stock === 0 ? 'disabled-cart-btn' : ''}
             >
-              Add to Cart
+              {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
             </button>
+
+            {/* ADD TO WISHLIST */}
 
             <button
               className="wishlist-btn"
@@ -264,6 +298,8 @@ function Products({
             >
               ♡ Wishlist
             </button>
+
+            {/* VIEW DETAILS */}
 
             <button
               className="view-details-btn"
