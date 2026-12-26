@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-
+import { getProductRating } from '../utils/productRatings';
 
 export const products = [
   {
@@ -133,7 +133,6 @@ export const products = [
   }
 ];
 
-
 function Products({
   selectedCategory,
   searchQuery = '',
@@ -150,8 +149,26 @@ function Products({
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
 
+  // Refresh ratings when customer reviews change
+  const [ratingsVersion, setRatingsVersion] = useState(0);
+
   // Products displayed per page
   const productsPerPage = 4;
+
+  // Listen for rating updates from other components
+  useEffect(() => {
+
+    const handleStorageChange = () => {
+      setRatingsVersion((previous) => previous + 1);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+
+  }, []);
 
   // Reset pagination when filters or sorting change
   useEffect(() => {
@@ -284,106 +301,113 @@ function Products({
 
       <div className="product-grid">
 
-        {displayedProducts.map((product) => (
+        {displayedProducts.map((product) => {
 
-          <div className="product-card" key={product.id}>
+          const productRating = getProductRating(product);
 
-            <div
-  className="product-image clickable-product"
-  onClick={() => onViewDetails?.(product)}
->
-  <img
-    src={product.images?.[0]}
-    alt={product.name}
-    onError={(event) => {
-      event.currentTarget.style.display = 'none';
-    }}
-  />
-</div>
+          return (
 
-            <h3
-              className="clickable-product"
-              onClick={() => onViewDetails?.(product)}
-            >
-              {product.name}
-            </h3>
+            <div className="product-card" key={product.id}>
 
-            <p>{product.description}</p>
+              <div
+                className="product-image clickable-product"
+                onClick={() => onViewDetails?.(product)}
+              >
+                <img
+                  src={product.images?.[0]}
+                  alt={product.name}
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none';
+                  }}
+                />
+              </div>
 
-            <p>Category: {product.category}</p>
+              <h3
+                className="clickable-product"
+                onClick={() => onViewDetails?.(product)}
+              >
+                {product.name}
+              </h3>
 
-            {/* PRODUCT RATINGS */}
+              <p>{product.description}</p>
 
-            <div className="product-rating">
+              <p>Category: {product.category}</p>
 
-              <span className="rating-stars">
-                {'★'.repeat(Math.round(product.rating))}
-                {'☆'.repeat(5 - Math.round(product.rating))}
-              </span>
+              {/* DYNAMIC PRODUCT RATINGS */}
 
-              <span className="rating-value">
-                {product.rating} / 5
-              </span>
+              <div className="product-rating">
 
-              <span className="review-count">
-                ({product.reviewCount} reviews)
-              </span>
+                <span className="rating-stars">
+                  {'★'.repeat(Math.round(productRating.rating))}
+                  {'☆'.repeat(5 - Math.round(productRating.rating))}
+                </span>
+
+                <span className="rating-value">
+                  {productRating.rating} / 5
+                </span>
+
+                <span className="review-count">
+                  ({productRating.reviewCount} reviews)
+                </span>
+
+              </div>
+
+              <h3>₹{product.price}</h3>
+
+              {/* PRODUCT STOCK STATUS */}
+
+              <div className="stock-status">
+
+                {product.stock === 0 ? (
+                  <span className="out-of-stock">
+                    Out of Stock
+                  </span>
+                ) : product.stock <= 5 ? (
+                  <span className="limited-stock">
+                    Only {product.stock} left!
+                  </span>
+                ) : (
+                  <span className="in-stock">
+                    In Stock ({product.stock} available)
+                  </span>
+                )}
+
+              </div>
+
+              {/* ADD TO CART */}
+
+              <button
+                onClick={() => onAddToCart?.(product)}
+                disabled={product.stock === 0}
+                className={
+                  product.stock === 0 ? 'disabled-cart-btn' : ''
+                }
+              >
+                {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+
+              {/* WISHLIST */}
+
+              <button
+                className="wishlist-btn"
+                onClick={() => onAddToWishlist?.(product)}
+              >
+                ♡ Wishlist
+              </button>
+
+              {/* VIEW DETAILS */}
+
+              <button
+                className="view-details-btn"
+                onClick={() => onViewDetails?.(product)}
+              >
+                View Details
+              </button>
 
             </div>
 
-            <h3>₹{product.price}</h3>
-
-            {/* PRODUCT STOCK STATUS */}
-
-            <div className="stock-status">
-
-              {product.stock === 0 ? (
-                <span className="out-of-stock">
-                  Out of Stock
-                </span>
-              ) : product.stock <= 5 ? (
-                <span className="limited-stock">
-                  Only {product.stock} left!
-                </span>
-              ) : (
-                <span className="in-stock">
-                  In Stock ({product.stock} available)
-                </span>
-              )}
-
-            </div>
-
-            {/* ADD TO CART */}
-
-            <button
-              onClick={() => onAddToCart?.(product)}
-              disabled={product.stock === 0}
-              className={product.stock === 0 ? 'disabled-cart-btn' : ''}
-            >
-              {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-            </button>
-
-            {/* WISHLIST */}
-
-            <button
-              className="wishlist-btn"
-              onClick={() => onAddToWishlist?.(product)}
-            >
-              ♡ Wishlist
-            </button>
-
-            {/* VIEW DETAILS */}
-
-            <button
-              className="view-details-btn"
-              onClick={() => onViewDetails?.(product)}
-            >
-              View Details
-            </button>
-
-          </div>
-
-        ))}
+          );
+        })}
 
       </div>
 
@@ -393,7 +417,7 @@ function Products({
         <div className="pagination">
 
           <button
-            onClick={() => setCurrentPage(currentPage - 1)}
+            onClick={() => setCurrentPage((previous) => previous - 1)}
             disabled={currentPage === 1}
           >
             Previous
@@ -415,7 +439,7 @@ function Products({
           ))}
 
           <button
-            onClick={() => setCurrentPage(currentPage + 1)}
+            onClick={() => setCurrentPage((previous) => previous + 1)}
             disabled={currentPage === totalPages}
           >
             Next

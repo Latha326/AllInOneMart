@@ -1,8 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-function ProductReviews({ productId }) {
-
+function ProductReviews({ productId, onReviewsChange }) {
   // Store customer reviews
   const [reviews, setReviews] = useState([]);
 
@@ -13,7 +12,6 @@ function ProductReviews({ productId }) {
 
   // Load reviews whenever productId changes
   useEffect(() => {
-
     const savedReviews = localStorage.getItem(
       `product-reviews-${productId}`
     );
@@ -24,12 +22,10 @@ function ProductReviews({ productId }) {
       console.error('Unable to load product reviews:', error);
       setReviews([]);
     }
-
   }, [productId]);
 
   // Submit customer review
   const handleSubmitReview = (event) => {
-
     event.preventDefault();
 
     if (!customerName.trim() || !reviewText.trim()) {
@@ -56,17 +52,18 @@ function ProductReviews({ productId }) {
       JSON.stringify(updatedReviews)
     );
 
+    // Notify parent component that reviews changed
+    onReviewsChange?.();
+
     // Reset form
     setCustomerName('');
     setReviewText('');
     setRating(5);
 
     alert('Your review has been submitted!');
-
   };
 
   return (
-
     <section className="product-reviews">
 
       <h2>Customer Reviews</h2>
@@ -146,10 +143,8 @@ function ProductReviews({ productId }) {
               <h4>{review.customerName}</h4>
 
               <div className="review-stars">
-
                 {'★'.repeat(review.rating)}
                 {'☆'.repeat(5 - review.rating)}
-
               </div>
 
               <p>{review.comment}</p>
@@ -165,9 +160,7 @@ function ProductReviews({ productId }) {
       </div>
 
     </section>
-
   );
-
 }
 
 export default ProductReviews;

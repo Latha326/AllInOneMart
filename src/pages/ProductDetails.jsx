@@ -1,18 +1,21 @@
 
 import React, { useState } from 'react';
 import ProductReviews from './ProductReviews';
+import { getProductRating } from '../utils/productRatings';
 
 function ProductDetails({
   product,
   onBack,
   onAddToCart,
-  onAddToWishlist
+  onAddToWishlist,
+  onReviewsChange
 }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
   if (!product) {
     return <p>Product not found.</p>;
+    const productRating = getProductRating(product);
   }
 
   // Use product images when available.
@@ -88,15 +91,15 @@ function ProductDetails({
           <div className="product-rating">
             <span className="rating-stars">
               {'★'.repeat(Math.round(product.rating || 0))}
-              {'☆'.repeat(5 - Math.round(product.rating || 0))}
+              {'☆'.repeat(5 - Math.round(product.rating || 0))}      
             </span>
 
             <span className="rating-value">
-              {product.rating || 0} / 5
+              {productRating.rating} / 5
             </span>
 
             <span className="review-count">
-              ({product.reviewCount || 0} reviews)
+              ((productRating.reviewCount) reviews)
             </span>
           </div>
 
@@ -170,7 +173,10 @@ function ProductDetails({
           />
         </div>
       )}
-      <ProductReviews productId={product.id} />
+      <ProductReviews
+  productId={product.id}
+  onReviewsChange={onReviewsChange}
+/>
 
     </section>
   );

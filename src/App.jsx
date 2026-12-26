@@ -18,6 +18,13 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  // Review refresh state
+  const [reviewsVersion, setReviewsVersion] = useState(0);
+
+  function handleReviewsChange() {
+    setReviewsVersion((previous) => previous + 1);
+  }
+
   // Search states
   const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -171,12 +178,14 @@ function App() {
 
         {page === 'home' && (
           <>
-            <Hero onExplore={() => {
-              setSelectedCategory('');
-              setSearchText('');
-              setSearchQuery('');
-              setPage('products');
-            }} />
+            <Hero
+              onExplore={() => {
+                setSelectedCategory('');
+                setSearchText('');
+                setSearchQuery('');
+                setPage('products');
+              }}
+            />
 
             <section className="products" id="categories">
 
@@ -200,14 +209,14 @@ function App() {
 
         {page === 'products' && (
           <Products
-  selectedCategory={selectedCategory}
-  searchQuery={searchQuery}
-  sortBy={sortBy}
-  onSortChange={setSortBy}
-  onAddToCart={addToCart}
-  onAddToWishlist={addToWishlist}
-  onViewDetails={handleViewDetails}
-/>
+            selectedCategory={selectedCategory}
+            searchQuery={searchQuery}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            onAddToCart={addToCart}
+            onAddToWishlist={addToWishlist}
+            onViewDetails={handleViewDetails}
+          />
         )}
 
         {page === 'details' && (
@@ -216,6 +225,8 @@ function App() {
             onBack={handleBackToProducts}
             onAddToCart={addToCart}
             onAddToWishlist={addToWishlist}
+            onReviewsChange={handleReviewsChange}
+            reviewsVersion={reviewsVersion}
           />
         )}
 
