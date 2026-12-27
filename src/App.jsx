@@ -13,6 +13,7 @@ import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
 import Register from './pages/Register';
+import Login from './pages/Login';
 
 function App() {
   const [page, setPage] = useState('home');
@@ -217,17 +218,19 @@ function App() {
           </>
         )}
 
-        {page === 'products' && (
-          <Products
-            selectedCategory={selectedCategory}
-            searchQuery={searchQuery}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            onAddToCart={addToCart}
-            onAddToWishlist={addToWishlist}
-            onViewDetails={handleViewDetails}
-          />
-        )}
+        {page === 'login' && (
+          <Login
+            onLogin={(customer) => {
+            alert(
+          `Login form validated for ${customer.email}. Actual authentication will be enabled after backend integration.`
+           );
+            }}
+            onRegister={() => setPage('register')}
+          onForgotPassword={() => {
+           alert('Forgot Password feature will be developed next.');
+        }}
+      />
+      )}
 
         {page === 'details' && (
           <ProductDetails
