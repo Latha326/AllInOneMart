@@ -4,6 +4,8 @@ import React from 'react';
 function Header({
   onWishlistClick,
   onCartClick,
+  onRegisterClick,
+  onLoginClick,
   cartCount,
   wishlistCount,
   searchText,
@@ -42,8 +44,20 @@ function Header({
 
       <div className="header-actions">
 
-        <button type="button" className="login-btn">
+        <button
+          type="button"
+          className="login-btn"
+          onClick={onLoginClick}
+        >
           Login
+        </button>
+
+        <button
+          type="button"
+          className="register-btn"
+          onClick={onRegisterClick}
+        >
+          Register
         </button>
 
         <button
@@ -51,7 +65,7 @@ function Header({
           className="wishlist-btn"
           onClick={onWishlistClick}
         >
-          ♡ Wishlist ({wishlistCount})
+          Wishlist ({wishlistCount})
         </button>
 
         <button
@@ -59,7 +73,7 @@ function Header({
           className="cart-btn"
           onClick={onCartClick}
         >
-          🛒 Cart ({cartCount})
+          Cart ({cartCount})
         </button>
 
       </div>

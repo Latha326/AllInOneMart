@@ -12,11 +12,13 @@ import Products from './pages/Products';
 import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
+import Register from './pages/Register';
 
 function App() {
   const [page, setPage] = useState('home');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [registeredCustomer, setRegisteredCustomer] = useState(null);
 
   // Review refresh state
   const [reviewsVersion, setReviewsVersion] = useState(0);
@@ -30,7 +32,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('default');
 
-  // Load saved cart and wishlist
+  // Load saved cart
   const [cart, setCart] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('allinone-cart')) || [];
@@ -39,6 +41,7 @@ function App() {
     }
   });
 
+  // Load saved wishlist
   const [wishlist, setWishlist] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('allinone-wishlist')) || [];
@@ -127,9 +130,7 @@ function App() {
 
     setCart((previousCart) =>
       previousCart.map((item) =>
-        item.id === id
-          ? { ...item, quantity }
-          : item
+        item.id === id ? { ...item, quantity } : item
       )
     );
   }
@@ -153,6 +154,17 @@ function App() {
     setPage('products');
   }
 
+  // Handle customer registration
+  function handleRegister(customer) {
+    setRegisteredCustomer(customer);
+
+    alert(
+      `Welcome to All-in-One Mart, ${customer.fullName}!`
+    );
+
+    setPage('home');
+  }
+
   // Total cart quantity
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity,
@@ -165,6 +177,8 @@ function App() {
       <Header
         onWishlistClick={() => setPage('wishlist')}
         onCartClick={() => setPage('cart')}
+        onRegisterClick={() => setPage('register')}
+        onLoginClick={() => setPage('login')}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
         searchText={searchText}
@@ -188,11 +202,9 @@ function App() {
             />
 
             <section className="products" id="categories">
-
               <h2>Shop by Category</h2>
 
               <div className="category-grid">
-
                 {categories.map((category) => (
                   <CategoryCard
                     key={category}
@@ -200,9 +212,7 @@ function App() {
                     onClick={() => handleCategorySelect(category)}
                   />
                 ))}
-
               </div>
-
             </section>
           </>
         )}
@@ -244,6 +254,24 @@ function App() {
             onRemove={removeFromWishlist}
             onAddToCart={addToCart}
           />
+        )}
+
+        {page === 'register' && (
+          <Register
+            onRegister={handleRegister}
+            onLogin={() => setPage('login')}
+          />
+        )}
+
+        {page === 'login' && (
+          <section className="login-placeholder">
+            <h2>Customer Login</h2>
+            <p>Login functionality is coming in our next development step.</p>
+
+            <button onClick={() => setPage('register')}>
+              Create New Account
+            </button>
+          </section>
         )}
 
       </main>
