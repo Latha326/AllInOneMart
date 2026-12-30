@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { apiRequest } from '../services/api';
 
 function Register({ onRegister, onLogin }) {
   const [formData, setFormData] = useState({
@@ -11,6 +12,7 @@ function Register({ onRegister, onLogin }) {
   });
 
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -21,7 +23,7 @@ function Register({ onRegister, onLogin }) {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (Object.values(formData).some(value => !value.trim())) {
@@ -39,6 +41,14 @@ function Register({ onRegister, onLogin }) {
       return;
     }
 
+    if (
+      formData.fullName.trim().length < 2 ||
+      formData.fullName.trim().length > 100
+    ) {
+      setError('Full name must contain 2 to 100 characters.');
+      return;
+    }
+
     if (formData.password.length < 8) {
       setError('Password must contain at least 8 characters.');
       return;
@@ -49,12 +59,39 @@ function Register({ onRegister, onLogin }) {
       return;
     }
 
-    if (onRegister) {
-      onRegister({
-        fullName: formData.fullName,
-        email: formData.email,
-        mobile: formData.mobile
-      });
+    setLoading(true);
+    setError('');
+
+    try {
+      const payload = {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        mobile: formData.mobile,
+        password: formData.password
+      };
+
+      // Send registration details to FastAPI
+      await apiRequest(
+        '/auth/register',
+        'POST',
+        payload
+      );
+
+      // Pass safe customer details to App.jsx
+      if (onRegister) {
+        onRegister({
+          fullName: payload.fullName,
+          email: payload.email,
+          mobile: payload.mobile
+        });
+      }
+
+    } catch (err) {
+      setError(
+        err.message || 'Registration failed. Please try again.'
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,6 +110,9 @@ function Register({ onRegister, onLogin }) {
             placeholder="Full Name"
             value={formData.fullName}
             onChange={handleChange}
+            minLength={2}
+            maxLength={100}
+            required
           />
 
           <input
@@ -81,6 +121,7 @@ function Register({ onRegister, onLogin }) {
             placeholder="Email Address"
             value={formData.email}
             onChange={handleChange}
+            required
           />
 
           <input
@@ -89,6 +130,8 @@ function Register({ onRegister, onLogin }) {
             placeholder="Mobile Number"
             value={formData.mobile}
             onChange={handleChange}
+            maxLength={10}
+            required
           />
 
           <input
@@ -97,6 +140,8 @@ function Register({ onRegister, onLogin }) {
             placeholder="Password (minimum 8 characters)"
             value={formData.password}
             onChange={handleChange}
+            minLength={8}
+            required
           />
 
           <input
@@ -105,12 +150,15 @@ function Register({ onRegister, onLogin }) {
             placeholder="Confirm Password"
             value={formData.confirmPassword}
             onChange={handleChange}
+            required
           />
 
-          {error && <p className="register-error">{error}</p>}
+          {error && (
+            <p className="register-error">{error}</p>
+          )}
 
-          <button type="submit">
-            Create Account
+          <button type="submit" disabled={loading}>
+            {loading ? 'Creating Account...' : 'Create Account'}
           </button>
 
         </form>

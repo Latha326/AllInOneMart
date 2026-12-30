@@ -1021,3 +1021,72 @@
     padding: 25px 20px;
   }
 }
+
+/* Account Menu */
+.account-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.account-btn {
+  background: #ffffff;
+  color: #173b70;
+  border: 1px solid #173b70;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.account-btn:hover {
+  background: #173b70;
+  color: #ffffff;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  padding: 15px;
+  z-index: 1000;
+}
+
+.account-info strong {
+  display: block;
+  color: #173b70;
+  margin-bottom: 6px;
+}
+
+.account-info p {
+  font-size: 13px;
+  color: #666666;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.account-dropdown hr {
+  border: none;
+  border-top: 1px solid #eeeeee;
+  margin: 12px 0;
+}
+
+.logout-btn {
+  width: 100%;
+  padding: 10px;
+  background: #fff0f0;
+  color: #d62828;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.logout-btn:hover {
+  background: #d62828;
+  color: white;
+}

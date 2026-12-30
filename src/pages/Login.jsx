@@ -1,28 +1,36 @@
 
 import React, { useState } from 'react';
 
+import {
+  apiFormRequest,
+  clearAuthData
+} from '../services/api';
+
 function Login({ onLogin, onRegister, onForgotPassword }) {
   const [formData, setFormData] = useState({
     email: '',
-    password: ''
+    password: '',
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
+  // Handle input changes
   function handleChange(event) {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: value
+      [name]: value,
     }));
 
     setError('');
   }
 
-  function handleSubmit(event) {
+  // Handle login submission
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (!formData.email.trim() || !formData.password.trim()) {
@@ -30,9 +38,11 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
       return;
     }
 
+    const email = formData.email.trim();
+
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailPattern.test(formData.email)) {
+    if (!emailPattern.test(email)) {
       setError('Please enter a valid email address.');
       return;
     }
@@ -42,17 +52,82 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
       return;
     }
 
-    if (onLogin) {
-      onLogin({
-        email: formData.email.trim(),
-        rememberMe
+    setLoading(true);
+    setError('');
+
+    try {
+      // Connect to FastAPI login API
+      const result = await apiFormRequest(
+        '/auth/login',
+        {
+          username: email,
+          password: formData.password,
+        }
+      );
+
+      // Validate backend response
+      if (!result.access_token || !result.user) {
+        throw new Error('Invalid login response from server.');
+      }
+
+      // Prepare customer information
+      const customer = {
+        id: result.user.id,
+        fullName: result.user.full_name,
+        email: result.user.email,
+        mobile: result.user.mobile,
+      };
+
+      // Clear previous authentication data
+      clearAuthData();
+
+      // Store token based on Remember Me selection
+      const storage = rememberMe
+        ? localStorage
+        : sessionStorage;
+
+      storage.setItem('allinone-token', result.access_token);
+
+      storage.setItem(
+        'allinone-user',
+        JSON.stringify(customer)
+      );
+
+      // Notify App.jsx about successful login
+      if (onLogin) {
+        onLogin(customer);
+      }
+
+      // Clear password from login form state
+      setFormData({
+        email: '',
+        password: '',
       });
+
+    } catch (err) {
+      console.error('Login error:', err);
+
+      let message =
+        err.message || 'Login failed. Please try again.';
+
+      if (err.status === 401) {
+        message = 'Invalid email or password.';
+      } else if (err.status === 403) {
+        message = 'Access denied. Please try again.';
+      } else if (!err.status) {
+        message =
+          'Unable to connect to the server. Please try again.';
+      }
+
+      setError(message);
+
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <section className="login-page">
-
       <div className="login-container">
 
         <h2>Welcome Back!</h2>
@@ -69,6 +144,7 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
             placeholder="Enter your email address"
             value={formData.email}
             onChange={handleChange}
+            required
           />
 
           <label>Password</label>
@@ -81,6 +157,7 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
               placeholder="Enter your password"
               value={formData.password}
               onChange={handleChange}
+              required
             />
 
             <button
@@ -96,6 +173,7 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
           <div className="login-options">
 
             <label className="remember-option">
+
               <input
                 type="checkbox"
                 checked={rememberMe}
@@ -103,7 +181,9 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
                   setRememberMe(event.target.checked)
                 }
               />
+
               Remember Me
+
             </label>
 
             <button
@@ -117,16 +197,23 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
           </div>
 
           {error && (
-            <p className="login-error">{error}</p>
+            <p className="login-error">
+              {error}
+            </p>
           )}
 
-          <button type="submit" className="login-submit-btn">
-            Login
+          <button
+            type="submit"
+            className="login-submit-btn"
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
           </button>
 
         </form>
 
         <div className="register-link">
+
           Don't have an account?{' '}
 
           <button
@@ -139,7 +226,6 @@ function Login({ onLogin, onRegister, onForgotPassword }) {
         </div>
 
       </div>
-
     </section>
   );
 }
