@@ -13,11 +13,7 @@ export const products = [
     rating: 4.5,
     reviewCount: 125,
     stock: 25,
-    images: [
-      '/images/products/rice-1.jpg',
-      '/images/products/rice-2.jpg',
-      '/images/products/rice-3.jpg'
-    ]
+    images: ['/images/products/rice-1.jpg']
   },
   {
     id: 2,
@@ -29,11 +25,7 @@ export const products = [
     rating: 4.3,
     reviewCount: 89,
     stock: 3,
-    images: [
-      '/images/products/headphones-1.jpg',
-      '/images/products/headphones-2.jpg',
-      '/images/products/headphones-3.jpg'
-    ]
+    images: ['/images/products/headphones-1.jpg']
   },
   {
     id: 3,
@@ -45,11 +37,7 @@ export const products = [
     rating: 4.1,
     reviewCount: 64,
     stock: 0,
-    images: [
-      '/images/products/tshirt-1.jpg',
-      '/images/products/tshirt-2.jpg',
-      '/images/products/tshirt-3.jpg'
-    ]
+    images: ['/images/products/tshirt-1.jpg']
   },
   {
     id: 4,
@@ -61,11 +49,7 @@ export const products = [
     rating: 4.6,
     reviewCount: 112,
     stock: 15,
-    images: [
-      '/images/products/cookware-1.jpg',
-      '/images/products/cookware-2.jpg',
-      '/images/products/cookware-3.jpg'
-    ]
+    images: ['/images/products/cookware-1.jpg']
   },
   {
     id: 5,
@@ -77,11 +61,7 @@ export const products = [
     rating: 4.2,
     reviewCount: 75,
     stock: 2,
-    images: [
-      '/images/products/facewash-1.jpg',
-      '/images/products/facewash-2.jpg',
-      '/images/products/facewash-3.jpg'
-    ]
+    images: ['/images/products/facewash-1.jpg']
   },
   {
     id: 6,
@@ -93,27 +73,19 @@ export const products = [
     rating: 4.4,
     reviewCount: 156,
     stock: 12,
-    images: [
-      '/images/products/watch-1.jpg',
-      '/images/products/watch-2.jpg',
-      '/images/products/watch-3.jpg'
-    ]
+    images: ['/images/products/watch-1.jpg']
   },
   {
     id: 7,
     name: 'Mixer Grinder',
     category: 'Appliances',
     price: 2499,
-    image: '🥤',
+    image: '🥣',
     description: 'Powerful mixer grinder for everyday kitchen needs.',
     rating: 4.5,
     reviewCount: 93,
     stock: 0,
-    images: [
-      '/images/products/mixer-1.jpg',
-      '/images/products/mixer-2.jpg',
-      '/images/products/mixer-3.jpg'
-    ]
+    images: ['/images/products/mixer-1.jpg']
   },
   {
     id: 8,
@@ -125,11 +97,7 @@ export const products = [
     rating: 4.0,
     reviewCount: 48,
     stock: 30,
-    images: [
-      '/images/products/oil-1.jpg',
-      '/images/products/oil-2.jpg',
-      '/images/products/oil-3.jpg'
-    ]
+    images: ['/images/products/oil-1.jpg']
   }
 ];
 
@@ -143,21 +111,13 @@ function Products({
   onViewDetails
 }) {
 
-  // Price filter state
   const [priceRange, setPriceRange] = useState('all');
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-
-  // Refresh ratings when customer reviews change
   const [ratingsVersion, setRatingsVersion] = useState(0);
 
-  // Products displayed per page
   const productsPerPage = 4;
 
-  // Listen for rating updates from other components
   useEffect(() => {
-
     const handleStorageChange = () => {
       setRatingsVersion((previous) => previous + 1);
     };
@@ -167,15 +127,12 @@ function Products({
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-
   }, []);
 
-  // Reset pagination when filters or sorting change
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedCategory, searchQuery, sortBy, priceRange]);
 
-  // FILTER PRODUCTS
   const filteredProducts = products.filter((product) => {
 
     const searchValue = searchQuery.trim().toLowerCase();
@@ -217,7 +174,6 @@ function Products({
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
-  // SORT PRODUCTS
   const sortedProducts = [...filteredProducts];
 
   if (sortBy === 'price-low') {
@@ -240,7 +196,6 @@ function Products({
     );
   }
 
-  // PAGINATION CALCULATIONS
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
   );
@@ -267,8 +222,6 @@ function Products({
 
         <div className="product-filters">
 
-          {/* PRICE FILTER */}
-
           <select
             value={priceRange}
             onChange={(event) => setPriceRange(event.target.value)}
@@ -280,8 +233,6 @@ function Products({
             <option value="5000-10000">₹5,000 - ₹10,000</option>
             <option value="above-10000">Above ₹10,000</option>
           </select>
-
-          {/* PRODUCT SORTING */}
 
           <select
             value={sortBy}
@@ -296,8 +247,6 @@ function Products({
 
         </div>
       </div>
-
-      {/* PRODUCT GRID */}
 
       <div className="product-grid">
 
@@ -333,8 +282,6 @@ function Products({
 
               <p>Category: {product.category}</p>
 
-              {/* DYNAMIC PRODUCT RATINGS */}
-
               <div className="product-rating">
 
                 <span className="rating-stars">
@@ -354,8 +301,6 @@ function Products({
 
               <h3>₹{product.price}</h3>
 
-              {/* PRODUCT STOCK STATUS */}
-
               <div className="stock-status">
 
                 {product.stock === 0 ? (
@@ -374,8 +319,6 @@ function Products({
 
               </div>
 
-              {/* ADD TO CART */}
-
               <button
                 onClick={() => onAddToCart?.(product)}
                 disabled={product.stock === 0}
@@ -386,16 +329,12 @@ function Products({
                 {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
               </button>
 
-              {/* WISHLIST */}
-
               <button
                 className="wishlist-btn"
                 onClick={() => onAddToWishlist?.(product)}
               >
                 ♡ Wishlist
               </button>
-
-              {/* VIEW DETAILS */}
 
               <button
                 className="view-details-btn"
@@ -410,8 +349,6 @@ function Products({
         })}
 
       </div>
-
-      {/* PRODUCT PAGINATION */}
 
       {totalPages > 1 && (
         <div className="pagination">
@@ -447,8 +384,6 @@ function Products({
 
         </div>
       )}
-
-      {/* EMPTY RESULTS */}
 
       {sortedProducts.length === 0 && (
         <div className="search-empty-state">

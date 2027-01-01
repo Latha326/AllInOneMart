@@ -15,8 +15,10 @@ function ProductDetails({
 
   if (!product) {
     return <p>Product not found.</p>;
-    const productRating = getProductRating(product);
   }
+
+  // Get product rating and review count
+  const productRating = getProductRating(product);
 
   // Use product images when available.
   // Keep the existing emoji as a fallback.
@@ -25,6 +27,11 @@ function ProductDetails({
     : [];
 
   const currentImage = images[selectedImage];
+
+  const roundedRating = Math.max(
+    0,
+    Math.min(5, Math.round(productRating.rating || 0))
+  );
 
   return (
     <section className="product-details-page">
@@ -66,7 +73,10 @@ function ProductDetails({
                       ? 'thumbnail active-thumbnail'
                       : 'thumbnail'
                   }
-                  onClick={() => setSelectedImage(index)}
+                  onClick={() => {
+                    setSelectedImage(index);
+                    setIsZoomed(false);
+                  }}
                 >
                   <img
                     src={image}
@@ -89,9 +99,10 @@ function ProductDetails({
           <h1>{product.name}</h1>
 
           <div className="product-rating">
+
             <span className="rating-stars">
-              {'★'.repeat(Math.round(product.rating || 0))}
-              {'☆'.repeat(5 - Math.round(product.rating || 0))}      
+              {'★'.repeat(roundedRating)}
+              {'☆'.repeat(5 - roundedRating)}
             </span>
 
             <span className="rating-value">
@@ -99,8 +110,9 @@ function ProductDetails({
             </span>
 
             <span className="review-count">
-              ((productRating.reviewCount) reviews)
+              ({productRating.reviewCount} reviews)
             </span>
+
           </div>
 
           <h2>₹{product.price}</h2>
@@ -111,7 +123,9 @@ function ProductDetails({
 
           <p>Product ID: {product.id}</p>
 
+          {/* STOCK STATUS */}
           <div className="stock-status">
+
             {product.stock === 0 ? (
               <span className="out-of-stock">
                 Out of Stock
@@ -125,9 +139,12 @@ function ProductDetails({
                 In Stock ({product.stock} available)
               </span>
             )}
+
           </div>
 
+          {/* PRODUCT ACTIONS */}
           <div className="product-details-actions">
+
             <button
               onClick={() => onAddToCart?.(product)}
               disabled={product.stock === 0}
@@ -148,9 +165,11 @@ function ProductDetails({
             >
               ♡ Add to Wishlist
             </button>
+
           </div>
 
         </div>
+
       </div>
 
       {/* IMAGE ZOOM */}
@@ -159,6 +178,7 @@ function ProductDetails({
           className="image-zoom-overlay"
           onClick={() => setIsZoomed(false)}
         >
+
           <button
             className="close-zoom"
             onClick={() => setIsZoomed(false)}
@@ -171,12 +191,15 @@ function ProductDetails({
             alt={product.name}
             onClick={(event) => event.stopPropagation()}
           />
+
         </div>
       )}
+
+      {/* PRODUCT REVIEWS */}
       <ProductReviews
-  productId={product.id}
-  onReviewsChange={onReviewsChange}
-/>
+        productId={product.id}
+        onReviewsChange={onReviewsChange}
+      />
 
     </section>
   );

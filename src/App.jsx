@@ -31,14 +31,12 @@ function App() {
 
   const [authLoading, setAuthLoading] = useState(true);
 
-  // Review refresh state
   const [reviewsVersion, setReviewsVersion] = useState(0);
 
   function handleReviewsChange() {
     setReviewsVersion((previous) => previous + 1);
   }
 
-  // Search states
   const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('default');
@@ -46,7 +44,11 @@ function App() {
   // Load saved cart
   const [cart, setCart] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('allinone-cart')) || [];
+      const savedCart = JSON.parse(
+        localStorage.getItem('allinone-cart')
+      );
+
+      return Array.isArray(savedCart) ? savedCart : [];
     } catch {
       return [];
     }
@@ -55,13 +57,17 @@ function App() {
   // Load saved wishlist
   const [wishlist, setWishlist] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('allinone-wishlist')) || [];
+      const savedWishlist = JSON.parse(
+        localStorage.getItem('allinone-wishlist')
+      );
+
+      return Array.isArray(savedWishlist) ? savedWishlist : [];
     } catch {
       return [];
     }
   });
 
-  // Validate saved JWT token when application starts
+  // Validate saved JWT token
   useEffect(() => {
     let isMounted = true;
 
@@ -131,12 +137,21 @@ function App() {
     setPage('products');
   }
 
-  // Add to cart
+  // Add to cart with stock validation
   function addToCart(product) {
     setCart((previousCart) => {
       const existingProduct = previousCart.find(
         (item) => item.id === product.id
       );
+
+      const currentQuantity = existingProduct
+        ? existingProduct.quantity
+        : 0;
+
+      if (currentQuantity >= product.stock) {
+        alert('Sorry! Maximum available stock has been reached.');
+        return previousCart;
+      }
 
       if (existingProduct) {
         return previousCart.map((item) =>
@@ -179,14 +194,24 @@ function App() {
     );
   }
 
-  // Update cart quantity
+  // Update quantity with stock validation
   function updateQuantity(id, quantity) {
     if (quantity < 1) return;
 
     setCart((previousCart) =>
-      previousCart.map((item) =>
-        item.id === id ? { ...item, quantity } : item
-      )
+      previousCart.map((item) => {
+        if (item.id !== id) return item;
+
+        if (quantity > item.stock) {
+          alert(
+            `Only ${item.stock} units are available for ${item.name}.`
+          );
+
+          return item;
+        }
+
+        return { ...item, quantity };
+      })
     );
   }
 
@@ -209,7 +234,7 @@ function App() {
     setPage('products');
   }
 
-  // Handle successful customer registration
+  // Successful registration
   function handleRegister(customer) {
     setRegisteredCustomer(customer);
 
@@ -222,7 +247,7 @@ function App() {
     setPage('home');
   }
 
-  // Handle successful customer login
+  // Successful login
   function handleLogin(customer) {
     if (!customer || !customer.email) {
       alert('Unable to identify the logged-in customer.');
@@ -240,7 +265,7 @@ function App() {
     setPage('home');
   }
 
-  // Handle customer logout
+  // Logout
   function handleLogout() {
     clearAuthData();
 
@@ -256,7 +281,6 @@ function App() {
     0
   );
 
-  // Wait until backend token validation finishes
   if (authLoading) {
     return (
       <div
@@ -295,7 +319,6 @@ function App() {
 
       <main>
 
-        {/* Home Page */}
         {page === 'home' && (
           <>
             <Hero
@@ -323,7 +346,6 @@ function App() {
           </>
         )}
 
-        {/* Products Page */}
         {page === 'products' && (
           <Products
             selectedCategory={selectedCategory}
@@ -336,7 +358,6 @@ function App() {
           />
         )}
 
-        {/* Product Details Page */}
         {page === 'details' && (
           <ProductDetails
             product={selectedProduct}
@@ -348,7 +369,6 @@ function App() {
           />
         )}
 
-        {/* Cart Page */}
         {page === 'cart' && (
           <Cart
             items={cart}
@@ -357,7 +377,6 @@ function App() {
           />
         )}
 
-        {/* Wishlist Page */}
         {page === 'wishlist' && (
           <Wishlist
             items={wishlist}
@@ -366,7 +385,6 @@ function App() {
           />
         )}
 
-        {/* Register Page */}
         {page === 'register' && (
           <Register
             onRegister={handleRegister}
@@ -374,7 +392,6 @@ function App() {
           />
         )}
 
-        {/* Login Page */}
         {page === 'login' && (
           <Login
             onLogin={handleLogin}
